@@ -2,6 +2,26 @@
 
 # Changelog
 
+## 2026-12-13
+
+### Feature: Chart-Type-Aware Symbol Settings for Candles, OHLC Bars & Area (`chartSettings.ts`, `SettingsModal.ts`)
+
+- **Per-Chart-Type Schema & Styling (`src/chart/chartSettings.ts`)**: Added `candleColorBasedOnPrevClose` (`false` default), `ohlcColorBasedOnPrevClose` (`true` default), `ohlcUpColor` / `ohlcDownColor`, and `areaPriceSource` / `areaLineColor` / `areaLineSize` / `areaFillTopColor` / `areaFillBottomColor` to `ChartSettingsState['symbol']`, wired `compareRule` (`previous_close` / `current_open`) across `candle.bar`, `dynamicBarColorResolver`, and `candle.priceMark.last`, decoupled OHLC bar visibility from the Candle `Body` checkbox, bound `candle.area` styles and `areaLineColor` theme sync, and extended `withOpacity()` for `rgb`/`rgba` inputs.
+- **Dynamic Symbol Tab UI (`src/ui/SettingsModal.ts`)**: Updated `buildSymbolTab()` to render `Candles` (`Color bars based on previous close`, `Body`, `Borders`, `Wick`), `Bars` (`Color bars based on previous close` defaulted ON, `Up color`, `Down color`), or `Area` (`Price source`, `Line` color + thickness, `Fill` top/bottom gradient swatches) dynamically based on the active `candleStyle`, backed by `colorField()`, `colorPairField()`, and `colorSelectField()` helpers.
+
+### Fix: Mobile Navigation, Touch Crosshair Scrubbing, VSA/VPA Double-Tap & X/Y-Axis Reset (`chartTouchAndAxis.ts`, `ChartManager.ts`, `MultiChartWorkspace.ts`, `style.css`)
+
+- **Shared Axis Reset & Touch Crosshair Controller (`src/chart/chartTouchAndAxis.ts`)**: Added `resolveChartAxisHit()`, `resetChartXAxis()`, `resetChartYAxis()`, `resetAllChartYAxes()`, and `ChartTouchAndAxisController` supporting independent desktop `dblclick` and touch double-tap (`380 ms` / `36 px` drift) resets on X-axis (`applyResponsiveDefaultViewport()`) and per-pane Y-axis (`overrideYAxis()`), forgiving touch crosshair hold-to-scrub (`240 ms` / `14 px` tolerance with scroll lock), predictable tap-to-place / same-bar-dismiss crosshair positioning, and active `VerticalPanGate` manual Y-axis drift prevention.
+- **Single & Multi-Chart Integration (`src/chart/ChartManager.ts`, `src/chart/MultiChartWorkspace.ts`)**: Mounted `ChartTouchAndAxisController` in both `ChartManager` and `PassiveChartPane`, updated `chart:zoom:reset` handlers to invoke `resetAllChartYAxes()`, deferred desktop VSA/VPA `pointerup` card triggers past overlay `onClick` and `dblclick` checks, routed mobile VSA/VPA inspection through the clickable `.vpa-hover-tooltip` (`(Tap for card)`) readout pill so taps and double-taps on charts/TPO/drawings are never hijacked, and synced `handleCrosshairChange()` cleanup on touch dismissal.
+- **Touch Action & Interactive Tooltip Styling (`src/style.css`)**: Deduplicated `.chart-stage, .chart-area` `touch-action: none` under `@media (max-width: 768px)`, added `touch-action: none` under `@media (hover: none) and (pointer: coarse)` for tablet touchscreens, and enabled `pointer-events: auto` on `.vpa-hover-tooltip--interactive` for touch inputs.
+
+### Feature: Responsive Candle Width, Visible Slots & 10-Bar Right Margin (`multiChartViewport.ts`, `chartSettings.ts`, `ChartManager.ts`, `MultiChartWorkspace.ts`, `SettingsModal.ts`)
+
+- **Device-Tier Viewport Presets & Unified Helper (`src/chart/multiChartViewport.ts`)**: Set `DEFAULT_RIGHT_EMPTY_SLOT_COUNT = 10`, added `VIEWPORT_TIER_PRESETS` (`desktop`: `282` slots `[3–24 px]`, `tablet`: `140` slots `[4–24 px]`, `mobile`: `60` slots `[5–24 px]`) with `resolveViewportPreset()`, `computeResponsiveViewportMetrics()`, and `applyResponsiveDefaultViewport()`, and exported shared `clampRightMarginBars()` and `clampCandleWidth()` bounds.
+- **Right Margin & Candle Width Settings Persistence (`src/chart/chartSettings.ts`)**: Added `scales.rightMarginBars` (default `10`, clamped `0–100`) and `scales.candleWidth` (`null` for Auto responsive or `2–40` px override) to `ChartSettingsState`, normalized legacy saved payloads, and replaced the fixed `72 px` `offsetRightDistance` overwrite in `applyChartSettings()` with WeakMap-tracked updates to `setRightMinVisibleBarCount()`, `setOffsetRightDistance()`, and `setBarSpace()`.
+- **Single & Multi-Chart Viewport Integration (`src/chart/ChartManager.ts`, `src/chart/MultiChartWorkspace.ts`)**: Replaced duplicated `applyDefaultViewport()` implementations with `applyResponsiveDefaultViewport()`, propagated `rightMarginBars` through `restoreViewportState()`, `focusTimestamp()`, and multi-chart anchor sync, and subscribed `PassiveChartPane` instances to `settings:apply` with cleanup on `destroy()`.
+- **Canvas Margins UI Wiring (`src/ui/SettingsModal.ts`)**: Replaced the static `Right: 10 bars` stub under **Canvas → Margins** with wired `numberInputField()` controls for `Right` (`bars`) and `Candle width` (`px` / `Auto` placeholder), and preserved active `<input>` focus during `settings:sync` updates.
+
 ## 2026-12-12
 
 ### Fix: Profile Calculation Method Cleanup, Fallback & TPO Volume Isolation (`volumeProfileSource.ts`, `fixedRangeVolumeProfile.ts`, `sessionVolumeProfile.ts`, `tpoProfile.ts`, `fixedRangeTpoProfile.ts`, Modals)
