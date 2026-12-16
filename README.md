@@ -2,6 +2,20 @@
 
 # Changelog
 
+## 2026-12-16
+
+### Fix: OpenAlgo Option Chain Live Depth Parity & Watchdog Protection (`BrokerAdapter.ts`, `OpenAlgoAdapter.ts`, `wsClient.ts`, `optionChainLiveUpdate.ts`, `OptionChainModal.ts`, `RightOptionChainView.ts`)
+
+- **Broker Tick Depth Options & OpenAlgo Mode 3 Routing (`src/broker/BrokerAdapter.ts`, `src/broker/adapters/OpenAlgoAdapter.ts`)**: Added optional `BrokerTickSubscriptionOptions` (`includeDepth`, `depthLevel`) to `subscribeTicks()` and `unsubscribeTicks()`, subscribing OpenAlgo non-index strikes to Mode 3 (`Depth`, default 5 levels) alongside Mode 2 (`Quote`) while keeping index spot symbols on Mode 2 only.
+- **OpenAlgo WebSocket Depth RefCount, OI & Watchdog (`src/openalgo/wsClient.ts`)**: Fixed Mode 3 `subscribe()` to increment `refCount` and retain the highest requested `depth` (`Math.max`) so Option Chain's 5-level depth never downgrades an open 50-level `OrderPanel` DOM stream, forwarded optional `oi` fields on `tick:update`, and added `option-chain-symbols:update` (`activeOptionChainSymbols`) protection in `startWatchdog()`.
+- **Shared Option Chain Subscription Sync (`src/ui/optionChainLiveUpdate.ts`, `src/ui/OptionChainModal.ts`, `src/ui/RightOptionChainView.ts`)**: Added `syncOptionChainSubscriptions()` and `clearOptionChainSubscriptions()` to subscribe underlying spot symbols with `includeDepth: false` and CE/PE strikes with `{ includeDepth: true, depthLevel: 5 }` across both Option Chain views.
+
+### Fix: Live Option Chain Quote Streaming, Watchdog Protection & Fyers REST Polling (`wsClient.ts`, `types.ts`, `optionChainLiveUpdate.ts`, `OptionChainModal.ts`, `RightOptionChainView.ts`, `optionChain.ts`)
+
+- **Fyers WebSocket Top-of-Book Fields & Watchdog Protection (`src/broker/types.ts`, `src/fyers/wsClient.ts`)**: Extended `BrokerQuote` with optional `bid`, `ask`, `bidQty`, `askQty`, and `oi` fields, forwarded `bid_price`, `ask_price`, `bid_size`, `ask_size`, and `oi` from Fyers `SymbolUpdate` (`sf`) WebSocket messages on `tick:update`, and added `option-chain-symbols:update` (`activeOptionChainSymbols`) protection in `startWatchdog()` so quiet strikes are not purged after 45s while an Option Chain view is open.
+- **Shared Live Tick Helper & Option Chain Views (`src/ui/optionChainLiveUpdate.ts`, `src/ui/OptionChainModal.ts`, `src/ui/RightOptionChainView.ts`)**: Added `applyTickToOptionChainData()`, `preserveLiveDepthQuantities()`, and `syncOptionChainProtectedSymbols()` to update `ltp`, `volume`, `bid`, `ask`, `bid_qty`, `ask_qty`, `spread`, and `oi` across both the modal and right-dock Option Chain panels on `tick:update` / `tick:depth`, fixed `OptionChainModal` underlying spot matching so strike ticks never overwrite `underlying_ltp`, subscribed underlying spot symbols using `underlying_symbol` / `underlying_exchange`, preserved WS-populated `bid_qty` / `ask_qty` across REST refreshes, and lowered `restSyncTimer` from `30_000` ms to `10_000` ms.
+- **Fyers Expiry Timestamp Caching (`src/fyers/optionChain.ts`)**: Added a 5-minute `expiryTimestampCache` populated by `fetchFyersOptionExpiries()` and `fetchFyersOptionChain()` responses to eliminate the redundant `strikecount=1` probe call on every periodic option chain refresh.
+
 ## 2026-12-15
 
 ### Fix: Modal Dismissal, Escape Key Handling, Drag Safety & Popover Cleanup (`AINexusHelpModal.ts`, `SDKHelpModal.ts`, `ScriptEditorModals.ts`, `AINexusModalUtils.ts`, `WatchlistView.ts`, `GoToDateModal.ts`, `SettingsModal.ts`, `OptionChainModal.ts`, `AnchoredVwapModal.ts`, `BrushModal.ts`, `CircleModal.ts`, `HorizontalRayModal.ts`, `TextModal.ts`, `FixedRangeVolumeProfileModal.ts`, `SessionVolumeProfileModal.ts`, `TpoProfileModal.ts`, `VolumeClusterModal.ts`, `AlertModal.ts`, `OrderModal.ts`, `ChargesPopover.ts`, `AccountManager.ts`, `modalChrome.ts`)
