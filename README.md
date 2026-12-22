@@ -2,6 +2,46 @@
 
 # Changelog
 
+## 2026-12-22
+
+### Fix: Monetization Audit Cleanups — Single-Source CTAs, Dynamic SVG Labels, Tablet Grid & AA Contrast (`bundlePricing.ts`, `adVisuals.ts`, `adCatalog.ts`, `AdCard.ts`, `PlansModal.ts`, `style.css`, `monetization.css`)
+
+- **Single-Source CTAs & Dynamic SVG Options (`src/monetization/bundlePricing.ts`, `src/monetization/adVisuals.ts`, `src/monetization/adCatalog.ts`, `src/ui/AdCard.ts`, `src/ui/PlansModal.ts`)**: Moved final bundle CTA strings directly into `computeBundlePricing()`, added `AdVisualOptions` (`savingsLabel`, `includeNoAdsText`) so seasonal SVG pills and the `bundle-default` footer always stay synced with `bundlePricing.ts` and ownership state, and removed the unused static `compact-all-plans` entry from `COMPACT_ADS`.
+- **Tablet Breakpoint, Dead CSS & Bull/Bear Contrast Tokens (`src/style.css`, `src/styles/monetization.css`)**: Added a 2-column `@media (max-width: 960px) and (min-width: 769px)` breakpoint for `PlansModal`, removed unused `.ystc-plan-badge--bundle` / `--seasonal` rules, and introduced `--bull-strong`, `--bull-text`, `--bull-ink`, and `--bear-strong` tokens for WCAG AA+ contrast on perk bullets, badges, and SVG pills in light and dark themes.
+
+### Refactor: Split Tail Domain Stylesheets Out of `src/style.css` (`style.css`, `src/styles/*.css`, `main.ts`, `AGENTS.md`)
+
+- **Modular CSS Split (`src/style.css`, `src/styles/alerts.css`, `ai-nexus.css`, `strategy-builder.css`, `monetization.css`, `script-editor-logs.css`, `src/main.ts`)**: Extracted 5 isolated tail sections (`L19165–L26094`, ~`140 KB`) into `src/styles/` preserving exact cascade order via sequential imports in `src/main.ts`. Reduces `src/style.css` from `551.4 KB` to `411.0 KB` (well under the `500 KB` diff-preview cap) while Vite continues emitting a single production CSS bundle.
+- **Architecture Sync (`AGENTS.md`)**: Documented `src/styles/` ownership in §3.
+
+### Fix: Seasonal Orange Contrast Tokens & Refined `PlansModal` Typography (`style.css`, `adVisuals.ts`)
+
+- **WCAG AA Orange Contrast Tokens (`src/style.css`, `src/monetization/adVisuals.ts`)**: Added `--accent-orange-strong` (`#c2410c` light / `#f59f00` dark), `--accent-orange-text` (`#b45309` light / `#ffb74d` dark), and `--accent-orange-ink` (`#ffffff` light / `#131416` dark) and applied them across seasonal borders, ribbon, price, savings pill, CTA, and Diwali/Summer SVG banners.
+- **Heading & Numeric Weight Refinement (`src/style.css`, `src/monetization/adVisuals.ts`)**: Refined `.ystc-plans-title` (`21px`, `font-weight: 700`, `letter-spacing: -0.02em`), added `font-variant-numeric: tabular-nums` on prices/savings pills, and toned down heavy `900` weights in the ribbon and SVG badges to `700`/`800` for cleaner rendering on Windows Segoe UI.
+
+### Polish: `PlansModal` Anchoring Order, Copy Cleanup & Ribbon Breathing Room (`adCatalog.ts`, `PlansModal.ts`, `style.css`)
+
+- **Descending Price Anchor (`src/monetization/adCatalog.ts`)**: Reordered `PLAN_OFFERINGS` to lead with `Paper Trading + Sync` (`₹13,000`) → `Volume Profile` → `Market Profile` → `VSA Tools` → `No Ads` (`₹2,000`) before the 6th **All-in-One Bundle** card, and keyed `PLAN_OFFERING_MAP` via `Object.fromEntries()` to prevent index drift.
+- **Copy & Visual Breathing Room (`src/ui/PlansModal.ts`, `src/style.css`)**: Updated bundle CTAs to drop repeated savings text (`Claim All-in-One offer`, `Unlock all 5 packs`, `Upgrade remaining packs`), tightened the tagline (`Every YSTC tool, one payment — no subscriptions.`) and `No Ads (FREE)` bullet, increased desktop grid row gap (`16px 14px`), shifted `.ystc-plan-ribbon` to `top: -9px`, and set `.ystc-plan-thumb` to `102px` to preserve zero-scroll fit.
+
+### Fix: Compact Horizontal UPI Notice & Zero-Scroll `PlansModal` Fit (`PlansModal.ts`, `style.css`)
+
+- **Horizontal Notice Layout (`src/ui/PlansModal.ts`, `src/style.css`)**: Moved `Close notice` to the right side of `.ystc-plans-upi-panel`, combined the bundle title and breakdown onto a single header line, shortened seasonal card billing copy (`Until <date>`), and trimmed dialog padding/thumbnail height (`104px`) so both the notice banner and full 3×2 grid fit cleanly on desktop without vertical scrolling.
+
+### UI: Expand `PlansModal`, Full-Bleed Promotional SVGs & All-in-One Visual Prominence (`adVisuals.ts`, `adCatalog.ts`, `PlansModal.ts`, `style.css`, `monetization-plans/SKILL.md`)
+
+- **Full-Bleed Token SVGs (`src/monetization/adVisuals.ts`)**: Redesigned all 5 standalone and 7 bundle SVGs to full-bleed `viewBox="0 0 360 132"` (`preserveAspectRatio="xMidYMid meet"`) with CSS-token gradients, layered festive artwork, and larger high-contrast typography eliminating inner double-border margins.
+- **High-Visibility 6th Card & Larger Grid (`src/ui/PlansModal.ts`, `src/style.css`)**: Expanded `.ystc-plans-dialog` to `1140px` (`max-width: calc(100vw - 32px)`) with edge-to-edge `116px` thumbnails, calmer outline CTAs on standalone cards, and prominent gradient/border/glow styling, floating top ribbon, accent pricing, inline savings pill, and punchier CTAs on the **All-in-One Bundle** card.
+- **Exclusive Future Updates Perk (`src/ui/PlansModal.ts`, `src/monetization/adCatalog.ts`, `.agents/skills/monetization-plans/SKILL.md`)**: Added **`All future YSTC tool updates included`** exclusively to the **All-in-One Bundle** card and `compact-all-complete-stack` ad, and updated `monetization-plans/SKILL.md` with the 7 `BundleSvgTheme` keys, `shortLabel` convention, free-tier/legacy key edge cases (`ystc_paper_unlimited`, ungated `SIZByYSTC`), and live `AdCard` refresh notes.
+
+### Feature: All-in-One Bundle Card, Seasonal Pricing, Dynamic Ads & `monetization-plans` Skill (`bundlePricing.ts`, `entitlementStore.ts`, `adVisuals.ts`, `adCatalog.ts`, `AdCard.ts`, `PlansModal.ts`, `style.css`, `monetization-plans/SKILL.md`, `AGENTS.md`)
+
+- **All-in-One Bundle & Seasonal Pricing (`src/monetization/bundlePricing.ts`, `src/monetization/entitlementStore.ts`)**: Added single-source-of-truth pricing engine keeping the 5 standalone packs fixed (₹30,000 total) and treating `'all'` as a pure alias over existing keys (`PlansOpenEvent.highlightFeature?: EntitlementKey | 'all'`). Configured **₹28,000** default (*No Ads ₹2,000 free*), IST ISO `SEASONAL_CAMPAIGNS` for 2026–2028 (Christmas & New Year ₹24,000, Republic/Independence Day ₹26,000, Summer/Winter ₹25,000, Diwali ₹22,000) for first-time buyers only (`0` owned), existing-buyer **₹2,000** cap off remaining packs (`4/5` core owned → `No Ads` ₹0 free), and `ACTIVE_SEASON_OVERRIDE` with static `dist/` caching and future Firebase Remote Config / Firestore notes.
+- **Event SVGs & `No Ads` Graphic Polish (`src/monetization/adVisuals.ts`)**: Added token-based seasonal SVG themes (`bundle-default`, `bundle-christmas-new-year`, `bundle-diwali`, `bundle-republic-day`, `bundle-independence-day`, `bundle-summer`, `bundle-winter`) and shifted the `noAds` chart line to clear the `AD-FREE` pill.
+- **Dynamic Bottom-Left Ads (`src/monetization/adCatalog.ts`, `src/ui/AdCard.ts`)**: Added `resolveCompactAds()` keeping the 7 individual pack ads and introducing 4 dynamic All-in-One angles (`compact-all-seasonal` promoted to slot #1 for first-time buyers during active seasons, `compact-all-no-ads-free`, `compact-all-complete-stack` skipped at 4/5 core owned, and `compact-all-plans`). Clicking bundle ads emits `emitOpenPlans('all')`; unrelated entitlement changes preserve `dismissedUntilNextTick`.
+- **6th Plan Card & Compact Desktop Grid (`src/ui/PlansModal.ts`, `src/style.css`)**: Added the **All-in-One Bundle** card completing the 3×2 desktop grid with dynamic badges, strikethrough original pricing, owned item indicators, concise UPI breakdown panel, seasonal accent styling, and tightened card/thumbnail padding so all 6 cards fit cleanly without unnecessary desktop scrolling.
+- **Skill & Architecture Sync (`.agents/skills/monetization-plans/SKILL.md`, `AGENTS.md`)**: Created the `monetization-plans` skill documenting the 5-key entitlement model, pricing/discount caps, 2027 IST schedule, override/caching rules, future Firebase migration, dynamic ad rotation, SVG token rules, and change checklist; updated `AGENTS.md` §§3, 5, and 9.
+
 ## 2026-12-21
 
 ### Docs: Sync `AGENTS.md` & `csv-loader` Skill With `SIZByYSTC` and History Load Config (`AGENTS.md`, `csv-loader/SKILL.md`)
