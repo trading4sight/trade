@@ -2,6 +2,27 @@
 
 # Changelog
 
+## 2027-01-01
+
+### Chore: Upgrade `klinecharts` to `10.1.2` (`package.json`, `package-lock.json`, `strategy-builder/SKILL.md`)
+- **KlineCharts Patch Upgrade (`package.json`, `package-lock.json`, `strategy-builder/SKILL.md`)**: Upgraded `klinecharts` from `^10.1.1` (`10.1.1`) to `^10.1.2` (`10.1.2`), bringing non-mutating `createIndicator()`/`createOverlay()` config handling, fractional y-axis top-tick rounding fixes, `ResizeObserver` initialization guard, and `EMV`/`TRIX` fixes, and updated the version reference in `strategy-builder/SKILL.md`.
+
+### Chore: Migrate Vite Build Config to `rolldownOptions.output.codeSplitting` & Sync Skills (`vite.config.mjs`, `.agents/skills/*`)
+- **Rolldown Code-Splitting Migration (`vite.config.mjs`)**: Replaced deprecated `build.rollupOptions` and `output.manualChunks` with `build.rolldownOptions` and prioritized `output.codeSplitting.groups` (setting `includeDependenciesRecursively: false` on `monaco-ui-features` and `monaco-typescript` to isolate `firebase`, `litert-lm`, `mediapipe-audio`, and `monaco-*` chunks).
+- **Skills & Reference Sync (`openalgo-rest/SKILL.md`, `openalgo-websocket/SKILL.md`, `design-tokens.md`, `csv-loader/SKILL.md`, `custom-overlay/SKILL.md`, `ai-nexus/SKILL.md`)**: Updated `openalgo_*` `localStorage` keys, latency instrumentation, dev proxy, and WS protection-set docs; aligned `--breakpoint-mobile` (`480px`), dynamic `findTimeframe()` / manifest discovery, overlay counts (`81` overlays / `64` option schemas), `100` `MathUtils` methods, and `SpeechService` `@mediapipe/tasks-audio` model loading notes.
+
+### Chore: Upgrade `@mediapipe/tasks-audio` to `1.5.0` (`package.json`, `package-lock.json`)
+- **MediaPipe Audio Tasks Upgrade (`package.json`, `package-lock.json`)**: Upgraded `@mediapipe/tasks-audio` from `^1.2.3` (`1.2.3`) to `^1.5.0` (`1.5.0`), aligning the bundled `TextToSpeech`/`AudioTranscriber` JS runtime with the `@latest` CDN WASM fileset in `SpeechService.ts`.
+
+### Chore: Upgrade `javascript-obfuscator` to `5.12.4` (`package.json`, `package-lock.json`)
+- **Obfuscator Patch Upgrade (`package.json`, `package-lock.json`)**: Upgraded `javascript-obfuscator` from `^5.11.0` (`5.12.2`) to `^5.12.4` (`5.12.4`), including dynamic `import()` options preservation and `5.12.3`–`5.12.4` stability fixes.
+
+### Chore: Upgrade TypeScript to `7.1.2` (`package.json`, `package-lock.json`)
+- **TypeScript Compiler Upgrade (`package.json`, `package-lock.json`)**: Upgraded `typescript` from `~7.0.2` (`7.0.2`) to `~7.1.2` (`7.1.2`), updating native `@typescript/*` platform binaries, regenerated `lib.dom.d.ts` definitions, and TypeScript `7.1` type-checking performance optimizations.
+
+### Chore: Upgrade Vite to `8.4.6` (`package.json`, `package-lock.json`)
+- **Vite Patch Upgrade (`package.json`, `package-lock.json`)**: Upgraded `vite` from `^8.4.1` (`8.4.1`) to `^8.4.6` (`8.4.6`), bringing Rolldown dependency updates, Windows entry-scanning and CSS `rebaseUrls` fast-path fixes, worker output isolation, and `sourcemap: false` transform optimizations.
+
 ## 2026-12-31
 
 ### Docs: Sync `AGENTS.md` and `monetization-plans`, `paper-trading`, and `broker-integration` Skills (`AGENTS.md`, `monetization-plans/SKILL.md`, `paper-trading/SKILL.md`, `engine-standards.md`)
