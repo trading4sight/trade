@@ -4,6 +4,32 @@
 
 ## 2027-01-02
 
+### Fix: Fix Invisible Modal OK Buttons, Hover Contrast & Spot Badge in Dark Mode (`style.css`)
+- **Dark-Mode OK Buttons & Spot Badge (`style.css`)**: Replaced hardcoded `#ffffff` text and `#2a2a2a` hover overrides on `.vp-settings-modal__btn--primary` and `.indicator-settings-modal__btn--primary` (whose `--overlay-strong` background switches to `#ffffff` in dark mode) with `color: var(--bg-primary)` and `opacity: 0.88`, updated `.right-optionchain__spot-separator .spot-badge` to `color: var(--bg-primary)`, and switched checked toggle/extend checkmarks to `var(--accent-ink)`.
+
+### Fix: Repair Mobile/Multi-Chart Theme Sync & Dark-Mode Accent Ink Contrast (`MobileMenuSheet.ts`, `TopBar.ts`, `MultiChartWorkspace.ts`, `style.css`, `OrderModal.ts`)
+- **Theme Persistence & Cross-Component Sync (`MobileMenuSheet.ts`, `TopBar.ts`, `MultiChartWorkspace.ts`)**: Switched `MobileMenuSheet` theme persistence from legacy `openchart_theme` to `ystc_theme` (guarded by `isLocalSaveEnabled()`) with `workspace:store:saved`, subscribed `TopBar` to `theme:change` (and guarded `toggleTheme()` storage writes with `isLocalSaveEnabled()`), and wired `PassiveChartPane` in `MultiChartWorkspace` to run `syncThemeDefaultChartColors()` + `applyChartSettings()` on `theme:change`.
+- **Dark-Mode Accent Ink Contrast (`style.css`, `strategy-builder.css`, `alerts.css`, `OrderModal.ts`, `IndicatorModal.ts`, `ScriptEditorModals.ts`, `AINexusHelpModal.ts`, `design-tokens.md`)**: Added `--accent-ink` and `--bear-ink` (`#ffffff` light / `#131416` dark) alongside `--bull-ink`, made `--sb-on-accent` theme-aware, and replaced hardcoded `#fff`/`#ffffff` text on accent/bull/bear fills and `#FFA726` badges with semantic ink tokens.
+
+### Fix: Use Universal `format('woff2')` in `@font-face` for Mobile & Tablet Browsers (`style.css`)
+- **Cross-Browser `@font-face` Format (`style.css`)**: Replaced `format('woff2-variations')` with `format('woff2')` across the `Inter` and `Geist Mono` `@font-face` declarations so variable fonts load reliably on iOS/iPadOS Safari and mobile WebViews as well as desktop browsers.
+
+### Docs: Document Self-Hosted Fonts & Token Guardrails (`AGENTS.md`, `ui-component/SKILL.md`)
+- **Self-Hosted Font Guardrails (`AGENTS.md`, `ui-component/SKILL.md`)**: Documented `src/assets/fonts/` in `AGENTS.md` and added the `var(--font-ui)` / `var(--font-chart)` / `var(--font-mono)` rule (forbidding hardcoded monospace stacks or external font CDNs) to `ui-component/SKILL.md`.
+
+### Chore: Switch Self-Hosted UI & Chart Font from `IBM Plex Sans` to `Inter` (`src/assets/fonts/*`, `src/style.css`, `design-tokens.md`)
+- **Inter Variable Web Font (`src/assets/fonts/*`, `src/style.css`, `design-tokens.md`)**: Replaced `IBM Plex Sans` `.woff2` assets and `@font-face` rules with `inter-latin-wght-normal.woff2` and `inter-latin-ext-wght-normal.woff2` (`₹` coverage), and updated `--font-ui` and `--font-chart` to `'Inter'` (keeping `Geist Mono` for `--font-mono`).
+
+### Feature: Self-Host `IBM Plex Sans` & `Geist Mono` Fonts and Unify Typography Tokens (`src/assets/fonts/*`, `src/style.css`, `src/styles/*`, `chartSettings.ts`, `monacoManager.ts`)
+- **Self-Hosted Web Fonts (`src/assets/fonts/*`, `src/style.css`)**: Bundled `ibm-plex-sans-latin-wght-normal.woff2` + `ibm-plex-sans-latin-ext-wght-normal.woff2` (`₹` coverage) and `geist-mono-variable.woff2` (plus `jetbrains-mono-*.woff2` and OFL licenses) locally with `@font-face` (`font-display: swap`) and `font-size-adjust: from-font` on `body` so Vite emits hashed `.woff2` assets into `dist/assets/` without external CDN dependencies.
+- **Chart Canvas & UI Token Alignment (`src/style.css`, `src/styles/*.css`, `chartSettings.ts`, `monacoManager.ts`, `design-tokens.md`)**: Updated `--font-ui` to `IBM Plex Sans`, added `--font-chart` (omitting `-apple-system` for uniform `<canvas>` axis digits) with a one-time `document.fonts.ready` refresh in `applyChartSettings()`, set `--font-mono` to `Geist Mono`, and replaced hardcoded `monospace`/`Consolas`/`Fira Code`/system font overrides across `style.css`, `alerts.css`, `monetization.css`, `script-editor-logs.css`, and `monacoManager.ts`.
+
+### Chore: Update Paper Trading + Sync & All-in-One Bundle Pricing (`bundlePricing.ts`, `adCatalog.ts`, `monetization-plans/SKILL.md`)
+- **Paper Trading + Sync Price & Bundle Realignment (`bundlePricing.ts`, `adCatalog.ts`, `monetization-plans/SKILL.md`)**: Increased `paperTradingSync` standalone pricing from `₹13,000` to `₹15,000`, updated `BUNDLE_STANDALONE_TOTAL_INR` to `32000` and `BUNDLE_BASE_PRICE_INR` to `30000` (preserving the 4-core-packs + free No Ads structure and `EXISTING_BUYER_DISCOUNT_CAP_INR = 2000`), shifted all `SEASONAL_CAMPAIGNS` prices by `+₹2,000`, and synced `PLAN_OFFERINGS`, `CENTER_ADS`, and `monetization-plans/SKILL.md`.
+
+### Fix: Clarify Free-Tier Cloud Sync Label in Account Menu (`TopBar.ts`)
+- **Account Menu Cloud Sync Label (`TopBar.ts`)**: Changed the unpaid-tier account dropdown label from `Cloud Sync: Free — Upgrade` to `Cloud Sync: Paid Only — Upgrade` so it accurately reflects that Cloud Sync requires a paid unlock rather than implying it is free.
+
 ### Fix: Eliminate Monaco Circular Chunk & Eager Preload in `dist` Build (`vite.config.mjs`, `AGENTS.md`)
 - **Monaco Chunk Consolidation & Preload Isolation (`vite.config.mjs`)**: Removed the `monaco-ui-features` `codeSplitting` group so `monaco-editor` `contrib/` and `editor.api.js` stay together in `monaco-core` (preventing circular static ESM initialization between `ContextMenuController` decorators and `monaco-core` DI tokens), and added `includeDependenciesRecursively: false` on `monaco-core` so `vite/preload-helper` stays out of `monaco-core` and `index-*.js` keeps Monaco strictly lazy-loaded.
 - **Chunk Boundary Docs (`AGENTS.md`)**: Updated the Monaco chunking guardrail to document the `monaco-core` + `monaco-typescript` split and prohibit splitting `contrib/` out of `monaco-core`.
