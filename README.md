@@ -2,6 +2,12 @@
 
 # Changelog
 
+## 2027-01-02
+
+### Fix: Eliminate Monaco Circular Chunk & Eager Preload in `dist` Build (`vite.config.mjs`, `AGENTS.md`)
+- **Monaco Chunk Consolidation & Preload Isolation (`vite.config.mjs`)**: Removed the `monaco-ui-features` `codeSplitting` group so `monaco-editor` `contrib/` and `editor.api.js` stay together in `monaco-core` (preventing circular static ESM initialization between `ContextMenuController` decorators and `monaco-core` DI tokens), and added `includeDependenciesRecursively: false` on `monaco-core` so `vite/preload-helper` stays out of `monaco-core` and `index-*.js` keeps Monaco strictly lazy-loaded.
+- **Chunk Boundary Docs (`AGENTS.md`)**: Updated the Monaco chunking guardrail to document the `monaco-core` + `monaco-typescript` split and prohibit splitting `contrib/` out of `monaco-core`.
+
 ## 2027-01-01
 
 ### Chore: Upgrade `klinecharts` to `10.1.2` (`package.json`, `package-lock.json`, `strategy-builder/SKILL.md`)
